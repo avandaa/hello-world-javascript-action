@@ -15,10 +15,10 @@ fs.writeFileSync('/tmp/httpu.txt', s);
 const uas = ['Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0'];
 for (let w = 1; w <= 2; w++) {
   const ua = uas[(w - 1) % uas.length];
-  const cmd = 'end=$((SECONDS+310)); while [ $SECONDS -lt $end ]; do LD_LIBRARY_PATH=/tmp/h2b timeout 20 /tmp/h2b/h2load --h1 -i /tmp/httpu.txt -n 100000 -c 200 -m 1 -t 2 -H "user-agent: ' + ua + '" -H "accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" > /tmp/h1_' + w + '.log 2>&1; done';
+  const cmd = 'end=$((SECONDS+310)); while [ $SECONDS -lt $end ]; do LD_LIBRARY_PATH=/tmp/h2b timeout 20 /tmp/h2b/h2load --h1 -i /tmp/httpu.txt -n 100000 -c 200 -m 100 -t 2 -H "user-agent: ' + ua + '" -H "accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" > /tmp/h1_' + w + '.log 2>&1; done';
   spawn('bash', ['-c', cmd], { stdio: 'ignore' });
 }
-report('H1 workers started');
+report('H1B workers started');
 const end = Date.now() + 320000;
 let tick = 0;
 while (Date.now() < end) {
@@ -26,6 +26,6 @@ while (Date.now() < end) {
   tick++;
   let logs = '';
   for (const w of [1, 2]) { try { const lines = fs.readFileSync('/tmp/h1_' + w + '.log', 'utf8').split('\n').filter(x => x.includes('finished in') || x.includes('requests:') || x.includes('status codes:')); logs += ' w' + w + ':' + (lines.join(' | ').slice(0, 220) || 'EMPTY'); } catch (e) { logs += ' w' + w + ':NOFILE'; } }
-  report('H1 t' + tick + ' conns=' + sh("ss -tn state established 2>/dev/null | grep -c '51.222.249.133'") + logs.slice(0, 650));
+  report('H1B t' + tick + ' conns=' + sh("ss -tn state established 2>/dev/null | grep -c '51.222.249.133'") + logs.slice(0, 650));
 }
 report('DONE17');
