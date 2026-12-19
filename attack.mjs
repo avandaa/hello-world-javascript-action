@@ -7,6 +7,11 @@ const ip = sh('curl -s -m 6 https://api.ipify.org');
 const direct = sh("curl -sk -m 8 --resolve tubidy.cc:443:51.222.249.133 -o /dev/null -w '%{http_code}/%{time_total}' https://tubidy.cc/");
 const curlh = sh("curl -sk -m 6 -o /dev/null -w '%{http_code}/%{time_total}' https://tubidy.cc/");
 report('DIAG6 ip=' + ip + ' direct=' + direct + ' curlh=' + curlh);
+fs.writeFileSync('/tmp/small.txt', 'https://tubidy.cc/?a=1\nhttps://tubidy.cc/?a=2\n');
+let h1 = spawnSync('timeout', ['8', 'h2load', '-v', '-i', '/tmp/small.txt', '-n', '2', '-c', '1', '-m', '1'], { encoding: 'utf8', timeout: 12000 });
+report('H2V1 rc=' + h1.status + ' out=' + (h1.stdout || '').replace(/\s+/g, ' ').slice(-600) + ' err=' + (h1.stderr || '').replace(/\s+/g, ' ').slice(-250));
+let h2 = spawnSync('timeout', ['8', 'h2load', '-v', '-n', '2', '-c', '1', '-m', '1', 'https://tubidy.cc/'], { encoding: 'utf8', timeout: 12000 });
+report('H2V2 rc=' + h2.status + ' out=' + (h2.stdout || '').replace(/\s+/g, ' ').slice(-600) + ' err=' + (h2.stderr || '').replace(/\s+/g, ' ').slice(-250));
 for (const p of ['80', '443']) { try { spawn('bash', ['-c', 'ulimit -n 65535; exec node slow.mjs ' + p + ' 12000'], { stdio: 'ignore', detached: true }).unref(); } catch (e) {} }
 const paths = ['/', '/terms-of-use/', '/privacy-policy/', '/faq/', '/contact/', '/copyright-claims/', '/add-on/', '/bookmarklet/', '/sra/', '/sra-terms-and-conditions/', '/robots.txt', '/sitemap.xml'];
 let cfg = '';
