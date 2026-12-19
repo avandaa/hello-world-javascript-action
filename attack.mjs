@@ -24,6 +24,13 @@ for (let i = 0; i < 250000; i++) s += 'https://tubidy.cc' + paths[Math.floor(Mat
 fs.writeFileSync('/tmp/uris.txt', s);
 for (const p of ['80', '443']) { try { spawn('bash', ['-c', 'ulimit -n 65535; exec node slow.mjs ' + p + ' 12000'], { stdio: 'ignore', detached: true }).unref(); } catch (e) {} }
 report('SLOW spawn done');
+fs.writeFileSync('/tmp/small.txt', 'https://tubidy.cc/?a=1\nhttps://tubidy.cc/?a=2\n');
+const t1 = spawnSync('timeout', ['8', 'h2load', '-i', '/tmp/small.txt', '-n', '4', '-c', '2', '-m', '10', '-t', '1'], { encoding: 'utf8', timeout: 12000 });
+report('TEST1 rc=' + t1.status + ' out=' + (t1.stdout || '').replace(/\s+/g, ' ').slice(-500) + ' err=' + (t1.stderr || '').replace(/\s+/g, ' ').slice(-300));
+const t2 = spawnSync('timeout', ['8', 'h2load', '-i', '/tmp/small.txt', '-n', '4', '-c', '2', '-m', '10', '-t', '1', '-D', '3'], { encoding: 'utf8', timeout: 12000 });
+report('TEST2 rc=' + t2.status + ' out=' + (t2.stdout || '').replace(/\s+/g, ' ').slice(-500) + ' err=' + (t2.stderr || '').replace(/\s+/g, ' ').slice(-300));
+const t3 = spawnSync('timeout', ['8', 'h2load', '-i', '/tmp/uris.txt', '-n', '200000', '-c', '100', '-m', '100', '-t', '2', '-D', '5'], { encoding: 'utf8', timeout: 12000 });
+report('TEST3 rc=' + t3.status + ' out=' + (t3.stdout || '').replace(/\s+/g, ' ').slice(-500) + ' err=' + (t3.stderr || '').replace(/\s+/g, ' ').slice(-300));
 const end = Date.now() + 300000;
 let round = 0;
 while (Date.now() < end) {
